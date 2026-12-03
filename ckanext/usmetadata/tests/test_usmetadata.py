@@ -338,8 +338,19 @@ class TestUsmetadataPlugin(FunctionalTestBase):
         self.app = self._get_test_app()
 
         res = self.app.get('/api/2/util/resource/validate_resource?url=badurl'
-                           '&resource_type=file&format=&describedBy=&describedByType=&conformsTo=')
+                           '&resource_type=file&format=&describedBy=&describedByType=&conformsTo=',
+                           headers={'Authorization': self.sysadmin["token"]},
+                           )
         assert 'Invalid' in res
+
+    def test_validate_resource_action_requires_auth(self):
+        self.create_datasets()
+        self.app = self._get_test_app()
+
+        self.app.get('/api/2/util/resource/validate_resource?url=badurl'
+                     '&resource_type=file&format=&describedBy=&describedByType=&conformsTo=',
+                     status=403,
+                     )
 
     def test_get_content_type_action(self):
         self.create_datasets()
