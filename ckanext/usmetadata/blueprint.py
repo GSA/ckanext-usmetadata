@@ -444,6 +444,10 @@ def dv_check_url(url, errors, warnings, error_key, skip_empty=True, allow_redact
 
 
 def rv_validate_resource():
+    # abort() must run outside the try below or the broad except would swallow
+    # it and return a 200 "unknown error".
+    if not c.user:
+        abort(403, _('Not authorized to access this resource'))
     try:
         url = request.params.get('url', False)
         resource_type = request.params.get('resource_type', False)
